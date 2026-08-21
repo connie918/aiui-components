@@ -1,0 +1,149 @@
+.aiui-thinking {
+  --think-canvas: var(--background, #070707);
+  --think-surface: var(--surface, #121212);
+  --think-inset: var(--selected, rgba(255, 255, 255, 0.075));
+  --think-hover: var(--surface-strong, #171717);
+  --think-line: var(--border, rgba(255, 255, 255, 0.1));
+  --think-line-strong: rgba(255, 255, 255, 0.22);
+  --think-ink: var(--foreground, #f4f4f4);
+  --think-ink-2: var(--muted-foreground, #a4a4a4);
+  --think-ink-3: var(--faint, #666);
+  --think-accent: var(--accent, #5b7cff);
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  color: var(--think-ink);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.aiui-thinking,
+.aiui-thinking * { box-sizing: border-box; }
+
+.thinking-trigger {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 100ms ease;
+}
+
+.thinking-trigger:hover { background: color-mix(in srgb, var(--think-hover) 78%, transparent); }
+.thinking-spark { flex: 0 0 auto; }
+.thinking-status { display: contents; }
+
+.thinking-active {
+  color: transparent;
+  background-image: linear-gradient(90deg, var(--think-ink-3) 35%, var(--think-ink) 50%, var(--think-ink-3) 65%);
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: thinking-shimmer 1.4s linear infinite;
+}
+
+.thinking-done {
+  color: var(--think-ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: thinking-fade-in 350ms ease-out both;
+}
+
+.thinking-chevron { transition: transform 300ms ease; }
+.thinking-collapse { display: grid; transition: grid-template-rows 400ms cubic-bezier(0.23,1,0.32,1), opacity 400ms cubic-bezier(0.23,1,0.32,1); }
+.thinking-overflow { overflow: hidden; }
+.thinking-trace { position: relative; margin-top: 4px; margin-left: 5px; padding-left: 16px; }
+
+.thinking-line {
+  position: absolute;
+  top: -8px;
+  left: 3px;
+  width: 1px;
+  background: var(--think-line);
+  transition: height 500ms cubic-bezier(0.23,1,0.32,1);
+}
+
+.thinking-rows { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; }
+.thinking-query { height: 24px; display: flex; align-items: center; gap: 8px; padding: 0 6px; animation: thinking-fade-up 300ms cubic-bezier(0.23,1,0.32,1) both; }
+.thinking-query svg { flex: 0 0 auto; }
+.thinking-query span { color: var(--think-ink-2); font-size: 12.5px; }
+
+.thinking-row {
+  min-height: 28px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  animation: thinking-fade-up 320ms cubic-bezier(0.23,1,0.32,1) both;
+}
+
+.thinking-row.is-interactive { cursor: pointer; transition: background 150ms ease; }
+.thinking-row.is-interactive:hover { background: var(--think-hover); }
+.thinking-row.is-selected { background: var(--think-inset); }
+.thinking-row-icon { flex: 0 0 auto; }
+
+.thinking-spinner {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--think-line-strong);
+  border-top-color: var(--think-ink-2);
+  border-radius: 999px;
+  animation: thinking-spin 700ms linear infinite;
+}
+
+.thinking-primary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--think-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thinking-primary.is-reasoning { overflow: visible; color: var(--think-ink-2); font-weight: 400; line-height: 1.55; white-space: normal; }
+.thinking-primary.is-link { background-image: linear-gradient(currentColor, currentColor); background-position: 0 100%; background-repeat: no-repeat; background-size: 0 1px; transition: background-size 160ms ease; }
+.thinking-row:hover .thinking-primary.is-link { background-size: 100% 1px; }
+.thinking-secondary { flex: 0 0 auto; color: var(--think-ink-3); font-size: 11.5px; }
+.thinking-secondary.is-mono, .thinking-diff { font-family: var(--code, "IBM Plex Mono", "SFMono-Regular", Consolas, monospace); }
+.thinking-diff { flex: 0 0 auto; font-size: 11px; font-variant-numeric: tabular-nums; }
+.thinking-diff span { color: #4ca77b; }
+.thinking-diff em { color: #d26060; font-style: normal; }
+
+.thinking-web-dot { width: 14px; height: 14px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: white; }
+.thinking-web-dot.tone-accent { background: var(--think-accent); }
+.thinking-web-dot.tone-orange { background: #db7a3b; }
+.thinking-web-dot.tone-green { background: #4ca77b; }
+.thinking-more { color: var(--think-ink-3); font-size: 12px; animation: thinking-fade-in 300ms ease-out both; }
+
+@keyframes thinking-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes thinking-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes thinking-fade-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes thinking-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aiui-thinking *,
+  .aiui-thinking *::before,
+  .aiui-thinking *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,9 @@
+@import "./shared.css";
+
+.demo-prompt-shell { padding: 12px; border: 1px solid var(--aiui-border); border-radius: 16px; background: var(--aiui-surface); transition: border-color .15s; }
+.demo-prompt-shell:focus-within { border-color: color-mix(in srgb, var(--aiui-foreground) 22%, transparent); }
+.demo-prompt-shell textarea { width: 100%; height: 96px; resize: none; border: 0; outline: 0; background: transparent; color: var(--aiui-foreground); font-size: 13px; line-height: 1.55; }
+.demo-prompt-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.demo-prompt-actions button { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: var(--aiui-muted); font-size: 11px; }
+.demo-prompt-actions button.is-primary { padding: 0 12px; background: var(--aiui-foreground); color: var(--aiui-background); }
+.demo-prompt-actions button:disabled { cursor: not-allowed; opacity: .35; }

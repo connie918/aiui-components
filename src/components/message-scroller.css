@@ -1,0 +1,7 @@
+@import "./shared.css";
+
+.demo-scroller-shell { position: relative; height: 280px; }
+.demo-scroller { height: 250px; overflow: auto; padding: 6px 12px 44px; scrollbar-width: none; }
+.demo-scroller p { width: fit-content; max-width: 80%; margin: 8px 0; padding: 9px 12px; border-radius: 12px; background: var(--aiui-surface-strong); color: var(--aiui-muted); font-size: 11.5px; }
+.demo-scroller p.user { margin-left: auto; background: var(--aiui-foreground); color: var(--aiui-background); }
+.demo-scroller-shell > button { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border: 0; border-radius: 999px; background: var(--aiui-surface-strong); color: var(--aiui-muted); font-size: 10px; }

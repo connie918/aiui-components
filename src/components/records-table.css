@@ -1,0 +1,65 @@
+@import "./shared.css";
+
+.demo-records-table { position: relative; width: min(100%, 820px); min-width: 0; border-radius: 14px; background: var(--aiui-surface); color: var(--aiui-foreground); box-shadow: inset 0 0 0 1px var(--aiui-border-soft), 0 16px 48px rgba(0,0,0,.16); }
+.records-toolbar { height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 12px; border-bottom: 1px solid var(--aiui-border-soft); }
+.records-toolbar > span { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; }
+.records-toolbar > div { display: flex; gap: 2px; }
+.records-toolbar button, .records-config header button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--aiui-muted); }
+.records-toolbar button:hover, .records-config header button:hover { background: var(--aiui-selected); color: var(--aiui-foreground); }
+.records-scroll { height: 246px; overflow: auto; scrollbar-color: var(--aiui-border) transparent; scrollbar-width: thin; }
+.demo-records-table table { width: 1120px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 10.5px; }
+.demo-records-table th, .demo-records-table td { height: 34px; overflow: hidden; border-right: 1px solid var(--aiui-border-soft); border-bottom: 1px solid var(--aiui-border-soft); padding: 0 9px; color: var(--aiui-muted); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.demo-records-table th { position: sticky; top: 0; z-index: 2; height: 32px; background: color-mix(in srgb, var(--aiui-surface-strong) 96%, transparent); color: var(--aiui-faint); font-weight: 500; }
+.demo-records-table th:nth-child(1), .demo-records-table td:nth-child(1) { width: 230px; }
+.demo-records-table th:nth-child(2), .demo-records-table td:nth-child(2) { width: 220px; }
+.demo-records-table th:nth-child(3), .demo-records-table td:nth-child(3) { width: 140px; }
+.demo-records-table th:nth-child(4), .demo-records-table td:nth-child(4) { width: 160px; }
+.demo-records-table th:nth-child(5), .demo-records-table td:nth-child(5) { width: 190px; }
+.demo-records-table tbody tr:hover td, .demo-records-table tbody tr.is-selected td { background: var(--aiui-selected); color: var(--aiui-foreground); }
+.demo-records-table tfoot td { height: 32px; background: var(--aiui-surface-strong); color: var(--aiui-faint); font-family: var(--aiui-code); font-size: 9.5px; }
+.records-company-layout { width: 100%; min-width: 0; display: flex; align-items: center; gap: 7px; }
+.records-company-head .records-company-layout { gap: 6px; }
+.records-header-button { width: 100%; min-width: 0; display: flex; align-items: center; gap: 3px; }
+.records-header-pick { min-width: 0; flex: 1; overflow: hidden; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.records-sort-button { width: 18px; height: 18px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--aiui-faint); transition: transform 140ms, background-color 140ms; }
+.records-sort-button:hover { background: var(--aiui-selected); color: var(--aiui-foreground); }
+.records-sort-button.is-desc { transform: rotate(180deg); }
+.records-checkbox { position: relative; width: 15px; height: 15px; flex: 0 0 auto; }
+.records-checkbox input { position: absolute; opacity: 0; pointer-events: none; }
+.records-checkbox > span { width: 15px; height: 15px; display: grid; place-items: center; border: 1px solid var(--aiui-border-strong); border-radius: 4px; color: var(--aiui-background); }
+.records-checkbox input:checked + span { border-color: var(--aiui-accent); background: var(--aiui-accent); }
+.records-checkbox i { width: 7px; height: 1px; background: currentColor; }
+.records-company-layout > b { width: 20px; height: 20px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 5px; background: var(--aiui-surface-strong); color: var(--aiui-muted); font-size: 9px; }
+.records-company-layout > span { min-width: 0; overflow: hidden; color: var(--aiui-foreground); text-overflow: ellipsis; }
+.records-tags { display: flex; gap: 4px; overflow: hidden; }
+.records-tags i { height: 20px; flex: 0 0 auto; display: inline-flex; align-items: center; padding: 0 6px; border-radius: 5px; background: var(--aiui-surface-strong); color: var(--aiui-muted); font-size: 9px; font-style: normal; }
+.records-strength { display: inline-flex; align-items: center; gap: 6px; }
+.records-strength i { width: 6px; height: 6px; border-radius: 50%; }
+.demo-records-table td > a { display: inline-flex; align-items: center; gap: 4px; overflow: hidden; color: var(--aiui-muted); text-overflow: ellipsis; }
+.demo-records-table td > a:hover { color: var(--aiui-foreground); }
+.demo-records-table td.is-muted { color: var(--aiui-faint); }
+.records-calculating { display: inline-flex; align-items: center; gap: 5px; color: var(--aiui-faint); }
+.records-calculating svg { animation: aiui-spin 1s linear infinite; }
+.records-add-menu { position: absolute; top: 34px; right: 8px; z-index: 8; width: 190px; display: grid; gap: 2px; padding: 7px; border: 1px solid var(--aiui-border); border-radius: 11px; background: var(--aiui-surface-strong); box-shadow: 0 18px 46px rgba(0,0,0,.34); }
+.records-add-menu small { padding: 3px 7px 5px; color: var(--aiui-faint); font-size: 9.5px; }
+.records-add-menu button { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 7px; border: 0; border-radius: 7px; background: transparent; color: var(--aiui-muted); font-size: 10.5px; text-align: left; }
+.records-add-menu button svg:last-child { margin-left: auto; }
+.records-add-menu button:hover { background: var(--aiui-selected); color: var(--aiui-foreground); }
+.records-config { position: absolute; top: 44px; right: 12px; z-index: 10; width: 258px; padding: 10px; border: 1px solid var(--aiui-border); border-radius: 13px; background: var(--aiui-surface-strong); box-shadow: 0 22px 60px rgba(0,0,0,.42); animation: records-pop 160ms cubic-bezier(.23,1,.32,1) both; }
+.records-config header { height: 26px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.records-config header strong { font-size: 11.5px; font-weight: 500; text-transform: capitalize; }
+.records-config dl { margin: 0; }
+.records-config dl > div { min-height: 29px; display: flex; align-items: center; justify-content: space-between; }
+.records-config dt { color: var(--aiui-faint); font-size: 10.5px; }
+.records-config dd { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--aiui-muted); font-size: 10.5px; }
+.records-config dd em { padding: 3px 6px; border-radius: 5px; background: color-mix(in srgb, var(--aiui-accent) 11%, transparent); color: color-mix(in srgb, var(--aiui-accent) 75%, white); font-style: normal; }
+.records-config dd > button[role="switch"] { width: 27px; height: 16px; position: relative; border: 0; border-radius: 999px; background: var(--aiui-border-strong); }
+.records-config dd > button[role="switch"] span { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: white; transition: transform 150ms; }
+.records-config dd > button[role="switch"].is-on { background: var(--aiui-accent); }
+.records-config dd > button[role="switch"].is-on span { transform: translateX(11px); }
+.records-config textarea { width: 100%; height: 64px; resize: none; margin-top: 6px; padding: 9px; border: 1px solid var(--aiui-border-soft); border-radius: 9px; outline: none; background: var(--aiui-background); color: var(--aiui-foreground); font-size: 10.5px; line-height: 1.45; }
+.records-config textarea:focus { border-color: var(--aiui-border-strong); }
+.records-calculate { width: 100%; height: 32px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 7px; border: 1px solid var(--aiui-border); border-radius: 8px; background: var(--aiui-surface); color: var(--aiui-foreground); font-size: 10.5px; }
+.records-calculate:hover { background: var(--aiui-selected); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+@keyframes records-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }

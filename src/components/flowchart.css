@@ -1,0 +1,66 @@
+.demo-flowchart { width: min(100%, 520px); }
+
+.flowchart-canvas {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  overflow: hidden;
+  border: 1px solid var(--aiui-border);
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--aiui-background) 60%, var(--aiui-surface));
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--aiui-muted) 22%, transparent) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+.flowchart-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.flowchart-links path { fill: none; stroke: color-mix(in srgb, var(--aiui-muted) 36%, transparent); stroke-width: 1.5; }
+.flowchart-links circle { fill: var(--aiui-surface-strong); stroke: var(--aiui-muted); stroke-width: 1.2; }
+
+.flow-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  color: var(--aiui-foreground);
+  background: color-mix(in srgb, var(--aiui-surface-strong) 95%, black);
+  border: 1px solid var(--aiui-border-strong);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .3);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.flow-node.is-dragging { cursor: grabbing; box-shadow: 0 18px 38px rgba(0, 0, 0, .44); }
+.flow-node.is-selected { border-color: color-mix(in srgb, var(--aiui-foreground) 28%, var(--aiui-border)); }
+.flow-node small { display: block; margin-bottom: 4px; color: var(--aiui-faint); font: 9.5px/1 var(--aiui-code); text-transform: uppercase; letter-spacing: .06em; }
+.flow-node strong { display: block; font-size: 12px; font-weight: 550; white-space: nowrap; }
+.flow-grip { margin-left: auto; flex: 0 0 auto; color: var(--aiui-faint); }
+
+.flow-trigger { display: flex; width: 162px; min-height: 70px; align-items: center; gap: 10px; padding: 12px; border-radius: 11px; }
+.flow-trigger-icon,
+.flow-condition-icon { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 8px; color: #d2c6ff; background: rgba(132, 105, 255, .14); }
+
+.flow-condition { width: 250px; min-height: 164px; padding: 11px; border-radius: 12px; }
+.flow-condition header { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+.flow-condition-icon { width: 29px; height: 29px; flex-basis: 29px; font-size: 18px; }
+
+.flow-rule { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.15fr); align-items: center; gap: 5px; }
+.flow-rule select {
+  min-width: 0;
+  height: 31px;
+  padding: 0 22px 0 8px;
+  overflow: hidden;
+  border: 1px solid var(--aiui-border);
+  border-radius: 7px;
+  color: var(--aiui-muted);
+  background: var(--aiui-background);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.flow-rule-extra { margin-top: 6px; }
+.flow-operator { color: var(--aiui-faint); font-size: 10px; }
+.flow-add-rule { display: flex; height: 29px; align-items: center; gap: 5px; margin-top: 9px; padding: 0 7px; border: 0; border-radius: 6px; color: var(--aiui-faint); background: transparent; font-size: 10.5px; cursor: pointer; }
+.flow-add-rule:hover { color: var(--aiui-foreground); background: var(--aiui-selected); }
+.flow-add-rule svg:last-child { margin-left: auto; }
+.flowchart-hint { position: absolute; right: 12px; bottom: 10px; color: color-mix(in srgb, var(--aiui-faint) 65%, transparent); font: 9.5px/1 var(--aiui-code); }

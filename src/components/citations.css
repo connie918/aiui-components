@@ -1,0 +1,10 @@
+@import "./shared.css";
+
+.demo-citations { padding: 20px; border: 1px solid var(--aiui-border); border-radius: 16px; background: var(--aiui-surface); }
+.demo-citations > p { margin: 0 0 18px; font-size: 13px; line-height: 1.65; }
+.demo-citations sup { color: var(--aiui-accent); }
+.demo-citations > button { height: 30px; display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 8px; background: transparent; color: var(--aiui-muted); font-size: 10px; }
+.citation-list { display: grid; gap: 2px; margin-top: 12px; }
+.citation-list a { display: flex; justify-content: space-between; padding: 10px; border-radius: 8px; color: var(--aiui-muted); font-size: 10.5px; text-decoration: none; }
+.citation-list a:hover { background: var(--aiui-selected); color: var(--aiui-foreground); }
+.citation-list span { color: var(--aiui-faint); }

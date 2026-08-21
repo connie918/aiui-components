@@ -1,0 +1,74 @@
+@import "./shared.css";
+
+.demo-tetris {
+  --tetris-1: oklch(0.797 0.134 211.5);
+  --tetris-2: oklch(0.861 0.173 91.9);
+  --tetris-3: oklch(0.709 0.159 293.5);
+  --tetris-4: oklch(0.8 0.182 151.7);
+  --tetris-5: oklch(0.711 0.166 22.2);
+  --tetris-6: oklch(0.714 0.143 254.6);
+  --tetris-7: oklch(0.758 0.159 55.9);
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.aiui-tetris-grid {
+  display: grid;
+  width: fit-content;
+  flex: 0 0 auto;
+}
+
+.aiui-tetris-cell {
+  display: block;
+  width: var(--tetris-cell);
+  height: var(--tetris-cell);
+  border-radius: calc(var(--tetris-cell) / 3);
+  background: color-mix(in srgb, var(--aiui-foreground, currentColor) 10%, transparent);
+}
+
+.aiui-tetris-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--aiui-border, rgba(255, 255, 255, 0.1));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--aiui-surface, #121212) 92%, transparent);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.16);
+}
+
+.aiui-tetris-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.aiui-tetris-copy strong {
+  color: var(--aiui-foreground, #f4f4f4);
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.aiui-tetris-copy span {
+  max-width: 260px;
+  color: var(--aiui-muted, #9a9a9a);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+:root[data-theme="light"] .demo-tetris {
+  --tetris-1: oklch(0.609 0.111 221.7);
+  --tetris-2: oklch(0.666 0.157 58.3);
+  --tetris-3: oklch(0.541 0.247 293);
+  --tetris-4: oklch(0.627 0.17 149.2);
+  --tetris-5: oklch(0.577 0.215 27.3);
+  --tetris-6: oklch(0.546 0.215 262.9);
+  --tetris-7: oklch(0.646 0.194 41.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiui-tetris-cell {
+    transition: none;
+  }
+}

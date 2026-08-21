@@ -1,0 +1,68 @@
+.demo-code-block {
+  width: min(100%, 390px);
+  overflow: hidden;
+  border: 1px solid var(--aiui-border);
+  border-radius: 12px;
+  background: var(--aiui-surface);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .22);
+}
+
+.code-block-header {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--aiui-border-soft);
+}
+
+.code-block-file { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.code-block-file strong { font: 500 12px/1 var(--aiui-code); color: var(--aiui-foreground); }
+.code-block-file small { color: var(--aiui-faint); font-size: 11.5px; }
+
+.code-block-copy {
+  display: inline-flex;
+  height: 27px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--aiui-faint);
+  background: transparent;
+  cursor: pointer;
+  font-size: 11.5px;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.code-block-copy:hover { color: var(--aiui-foreground); background: var(--aiui-selected); }
+.code-block-copy.is-copied { color: #55c98f; }
+.code-block-copy.is-error { color: #ec8a8a; }
+
+.code-block-pre {
+  min-height: 154px;
+  margin: 0;
+  overflow-x: auto;
+  padding: 11px 12px;
+  color: var(--aiui-muted);
+  background: color-mix(in srgb, var(--aiui-background) 64%, var(--aiui-surface));
+  font: 11.5px/1.72 var(--aiui-code);
+  scrollbar-width: thin;
+}
+
+.code-block-pre code { display: block; min-width: max-content; }
+.code-block-line { display: flex; min-height: 20px; animation: code-line-in 250ms cubic-bezier(.23, 1, .32, 1) both; }
+.code-block-number { width: 19px; flex: 0 0 19px; padding-right: 8px; color: color-mix(in srgb, var(--aiui-faint) 60%, transparent); text-align: right; user-select: none; }
+.code-block-content { white-space: pre; }
+.tok-kw { color: #c9b8ff; }
+.tok-str { color: #79c99a; }
+.tok-num { color: #eca966; }
+.tok-fn { color: var(--aiui-foreground); }
+.tok-dim { color: var(--aiui-faint); }
+.code-block-caret { display: inline-block; width: 3px; height: 12px; margin-left: 2px; translate: 0 2px; border-radius: 2px; background: var(--aiui-accent); animation: aiui-blink .75s steps(1) infinite; }
+
+@keyframes code-line-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}

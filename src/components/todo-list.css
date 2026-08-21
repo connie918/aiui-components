@@ -1,0 +1,7 @@
+@import "./shared.css";
+
+.demo-todos { padding: 20px; border: 1px solid var(--aiui-border); border-radius: 16px; background: var(--aiui-surface); }
+.demo-card-title { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 12px; font-weight: 500; }
+.demo-card-title span { margin-left: auto; color: var(--aiui-faint); font-family: var(--aiui-code); font-size: 10px; }
+.demo-todos label { min-height: 38px; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--aiui-border-soft); color: var(--aiui-muted); font-size: 11.5px; }
+.demo-todos input { accent-color: var(--aiui-accent); }

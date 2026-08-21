@@ -1,0 +1,86 @@
+.demo-selection-actions {
+  display: grid;
+  width: min(100%, 500px);
+  min-height: 264px;
+  place-content: center;
+  padding: 32px 24px;
+}
+
+.selection-copy {
+  max-width: 455px;
+  margin: 0 0 18px;
+  color: var(--aiui-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.selection-copy mark {
+  margin: 0 -1px;
+  padding: 2px 1px;
+  border-radius: 3px;
+  color: var(--aiui-foreground);
+  background: rgba(145, 118, 255, .25);
+  box-shadow: inset 0 -1px rgba(185, 169, 255, .5);
+}
+
+.selection-action-bar,
+.selection-prompt {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  border: 1px solid var(--aiui-border-strong);
+  border-radius: 10px;
+  color: var(--aiui-foreground);
+  background: color-mix(in srgb, var(--aiui-surface-strong) 92%, black);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .36);
+}
+
+.selection-action-bar { display: flex; min-height: 40px; align-items: center; overflow: hidden; }
+.selection-action-list { display: flex; align-items: center; padding: 4px; }
+.selection-action-list button,
+.selection-more,
+.selection-result-actions button {
+  display: inline-flex;
+  height: 31px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--aiui-muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.selection-action-list button:hover,
+.selection-action-list button.is-active,
+.selection-more:hover,
+.selection-result-actions button:hover { color: var(--aiui-foreground); background: var(--aiui-selected); }
+.selection-more { width: 34px; justify-content: center; padding: 0; border-left: 1px solid var(--aiui-border-soft); border-radius: 0; }
+
+.selection-thinking { display: flex; align-items: center; gap: 8px; padding: 0 13px; color: var(--aiui-muted); font-size: 12px; }
+.selection-thinking > svg { color: #b9a8ff; }
+.selection-thinking i { display: inline-flex; gap: 3px; }
+.selection-thinking b { width: 3px; height: 3px; border-radius: 999px; background: currentColor; animation: selection-dot 900ms ease-in-out infinite; }
+.selection-thinking b:nth-child(2) { animation-delay: 120ms; }
+.selection-thinking b:nth-child(3) { animation-delay: 240ms; }
+
+.selection-result { width: min(460px, calc(100vw - 80px)); padding: 12px; }
+.selection-result p { min-height: 42px; margin: 0; color: var(--aiui-foreground); font-size: 13px; line-height: 1.6; }
+.selection-result-actions { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--aiui-border-soft); }
+.selection-result-actions button { height: 28px; }
+.selection-result-actions button.is-primary { color: var(--aiui-foreground); background: var(--aiui-selected); }
+.selection-result-actions button:disabled { cursor: default; opacity: .65; }
+
+.selection-prompt { display: flex; width: min(420px, 100%); margin-top: 8px; padding: 5px; animation: selection-prompt-in 180ms ease-out both; }
+.selection-prompt input { min-width: 0; flex: 1; height: 32px; padding: 0 8px; border: 0; outline: 0; color: var(--aiui-foreground); background: transparent; font-size: 12px; }
+.selection-prompt input::placeholder { color: var(--aiui-faint); }
+.selection-prompt button { display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 7px; color: #090909; background: var(--aiui-foreground); cursor: pointer; }
+.selection-prompt button:disabled { opacity: .35; cursor: default; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+@keyframes selection-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+@keyframes selection-prompt-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }

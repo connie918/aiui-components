@@ -1,0 +1,14 @@
+@import "./shared.css";
+
+.demo-chat { height: 280px; display: grid; grid-template-rows: 1fr auto; gap: 16px; }
+.demo-chat-messages { display: grid; align-content: end; gap: 10px; }
+.demo-message { display: flex; align-items: flex-start; gap: 8px; }
+.demo-message > span { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--aiui-border); border-radius: 50%; color: var(--aiui-muted); }
+.demo-message p { max-width: 76%; margin: 0; padding: 9px 12px; border-radius: 12px; background: var(--aiui-surface-strong); color: var(--aiui-muted); font-size: 12px; line-height: 1.5; }
+.demo-message.user { flex-direction: row-reverse; }
+.demo-message.user p { background: var(--aiui-foreground); color: var(--aiui-background); }
+.demo-composer { height: 44px; display: flex; gap: 8px; padding: 5px 5px 5px 13px; border: 1px solid var(--aiui-border); border-radius: 14px; background: var(--aiui-surface); transition: border-color .15s; }
+.demo-composer:focus-within { border-color: color-mix(in srgb, var(--aiui-foreground) 22%, transparent); }
+.demo-composer input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--aiui-foreground); font-size: 12px; }
+.demo-composer button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--aiui-foreground); color: var(--aiui-background); }
+.demo-composer button:disabled { cursor: not-allowed; opacity: .35; }

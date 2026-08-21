@@ -1,0 +1,42 @@
+@import "./shared.css";
+
+.demo-tool-chips { min-height: 220px; width: min(100%, 320px); padding-bottom: 4px; }
+.tool-run-trigger { min-height: 28px; display: flex; align-items: center; gap: 6px; margin-left: -6px; padding: 4px 6px; border: 0; border-radius: 7px; background: transparent; color: var(--aiui-muted); font-size: 12.5px; }
+.tool-run-trigger:hover { background: var(--aiui-selected); }
+.tool-run-trigger svg { transition: transform 200ms; }
+.tool-run-collapse, .tool-detail-collapse { display: grid; transition: grid-template-rows 300ms, opacity 300ms; }
+.tool-run-overflow, .tool-detail-collapse > div { min-height: 0; overflow: hidden; }
+.tool-call-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.tool-call { animation: tool-fade-up 300ms cubic-bezier(.23,1,.32,1) both; }
+.tool-call > button { width: 100%; min-width: 0; height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 3px; border: 0; border-radius: 7px; background: transparent; color: var(--aiui-foreground); text-align: left; }
+.tool-call > button:hover { background: var(--aiui-selected); }
+.tool-row-icon { position: relative; width: 16px; height: 16px; flex: 0 0 auto; display: grid; place-items: center; color: var(--aiui-faint); }
+.tool-row-chevron { position: absolute; opacity: 0; transition: opacity 100ms, transform 150ms; }
+.tool-call > button:hover .tool-row-icon > svg:first-child, .tool-call > button[aria-expanded="true"] .tool-row-icon > svg:first-child { opacity: 0; }
+.tool-call > button:hover .tool-row-chevron, .tool-call > button[aria-expanded="true"] .tool-row-chevron { opacity: 1; }
+.tool-call strong { flex: 0 0 auto; font-size: 12.5px; font-weight: 500; }
+.tool-inline-chip { height: 22px; min-width: 0; flex: 1; display: inline-flex; align-items: center; overflow: hidden; padding: 0 6px; border-radius: 6px; background: color-mix(in srgb, var(--aiui-surface-strong) 82%, transparent); color: var(--aiui-muted); box-shadow: inset 0 0 0 1px var(--aiui-border-soft); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+.tool-inline-chip.is-mono, .tool-detail-collapse .is-mono { font-family: var(--aiui-code); }
+.tool-detail-collapse { transition-timing-function: cubic-bezier(.23,1,.32,1); }
+.tool-detail-collapse p { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 4px 8px; padding: 2px 0 2px 14px; border-left: 1px solid var(--aiui-border-soft); }
+.tool-detail-collapse p span { overflow: hidden; color: var(--aiui-muted); font-size: 11.5px; line-height: 1.6; text-overflow: ellipsis; white-space: nowrap; }
+.tool-detail-collapse p span.is-add { color: #4fcf8f; }
+.tool-diff-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--aiui-border-soft); }
+.tool-diff-chips > span { min-width: 0; }
+.tool-diff-chips > span > button { height: 28px; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border: 0; border-radius: 7px; background: var(--aiui-surface); color: var(--aiui-foreground); box-shadow: inset 0 0 0 1px var(--aiui-border-soft), 0 6px 18px rgba(0,0,0,.12); font-family: var(--aiui-code); font-size: 11.5px; animation: tool-pop-in 250ms cubic-bezier(.23,1,.32,1) calc(var(--diff-index) * 80ms) both; }
+.tool-diff-chips > span > button:hover { background: var(--aiui-surface-strong); }
+.tool-diff-chips button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-diff-chips em, .tool-diff-preview em { color: #4fcf8f; font-style: normal; }
+.tool-diff-chips i, .tool-diff-preview i { color: #e27179; font-style: normal; }
+.tool-more { height: 28px; padding: 0 6px; border: 0; background: transparent; color: var(--aiui-faint); font-family: var(--aiui-code); font-size: 11.5px; }
+.tool-more:hover { color: var(--aiui-muted); text-decoration: underline; text-underline-offset: 3px; }
+.tool-diff-preview { position: fixed; z-index: 100; width: 288px; overflow: hidden; border-radius: 10px; background: var(--surface, #121212); color: var(--foreground, #f4f4f4); box-shadow: 0 18px 50px rgba(0,0,0,.38), inset 0 0 0 1px var(--border-soft, rgba(255,255,255,.065)); font-family: var(--code, "IBM Plex Mono", monospace); animation: tool-pop-in 160ms cubic-bezier(.23,1,.32,1) both; pointer-events: none; }
+.tool-diff-preview header { min-height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--border-soft, rgba(255,255,255,.065)); font-size: 11px; }
+.tool-diff-preview header > span { min-width: 0; overflow: hidden; color: var(--muted-foreground, #9a9a9a); text-overflow: ellipsis; white-space: nowrap; }
+.tool-diff-preview p { min-height: 19px; display: flex; gap: 8px; margin: 0; padding: 0 10px; overflow: hidden; color: var(--muted-foreground, #9a9a9a); font-size: 11px; line-height: 19px; text-overflow: ellipsis; white-space: pre; }
+.tool-diff-preview p > span { width: 12px; flex: 0 0 auto; user-select: none; }
+.tool-diff-preview p.is-add { background: rgba(79,207,143,.08); color: #4fcf8f; }
+.tool-diff-preview p.is-del { background: rgba(226,113,121,.08); color: #e27179; }
+
+@keyframes tool-fade-up { from { opacity: 0; transform: translateY(5px); } }
+@keyframes tool-pop-in { from { opacity: 0; transform: scale(.97); } }

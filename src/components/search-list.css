@@ -1,0 +1,20 @@
+@import "./shared.css";
+
+.demo-search-list { width: min(100%, 288px); min-height: 248px; display: flex; align-items: flex-start; }
+.search-list-card { width: 100%; overflow: hidden; border-radius: 14px; background: var(--aiui-surface); box-shadow: inset 0 0 0 1px var(--aiui-border-soft), 0 18px 44px rgba(0, 0, 0, .2); }
+.search-list-input-row { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--aiui-border-soft); color: var(--aiui-faint); transition: background-color 120ms, color 120ms; }
+.search-list-input-row:hover, .search-list-input-row:focus-within { background: var(--aiui-selected); color: var(--aiui-muted); }
+.search-list-input-row > svg { flex: 0 0 auto; }
+.search-list-input-row input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--aiui-foreground); font-size: 13px; }
+.search-list-input-row input::placeholder { color: var(--aiui-faint); }
+.search-list-input-row button { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--aiui-faint); cursor: pointer; animation: search-list-fade 150ms ease-out both; }
+.search-list-input-row button:hover { background: var(--aiui-border); color: var(--aiui-foreground); }
+.search-list-results { display: grid; gap: 1px; padding: 4px; }
+.search-list-results button { position: relative; width: 100%; height: 32px; display: flex; align-items: center; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--aiui-foreground); text-align: left; font-size: 13px; cursor: pointer; animation: search-list-fade 200ms ease-out both; }
+.search-list-results button:hover, .search-list-results button:focus-visible, .search-list-results button[aria-selected="true"] { background: var(--aiui-selected); }
+.search-list-empty { min-height: 154px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px 16px; text-align: center; animation: search-list-fade 250ms ease-out both; }
+.search-list-empty > span { width: 32px; height: 32px; display: grid; place-items: center; margin-bottom: 6px; border-radius: 8px; background: var(--aiui-surface-strong); color: var(--aiui-faint); box-shadow: inset 0 0 0 1px var(--aiui-border-soft); }
+.search-list-empty strong { color: var(--aiui-foreground); font-size: 13px; font-weight: 560; }
+.search-list-empty small { color: var(--aiui-faint); font-size: 12px; }
+
+@keyframes search-list-fade { from { opacity: 0; } }

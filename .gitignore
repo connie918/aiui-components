@@ -1,0 +1,17 @@
+.vercel
+.env*
+.npm-cache/
+node_modules/
+dist/
+.DS_Store
+
+# Local prototype and QA artifacts
+AGENTS.md
+design-qa.md
+qa/
+implementation-*.png
+implementation-*.jpg
+insight-height-fixed.png
+progress-controls-implementation.jpg
+records-table-column-fix.jpg
+sidebar-navigation-fixed.png

@@ -1,0 +1,185 @@
+@import "./shared.css";
+
+.demo-morphing-search {
+  --aiui-background: var(--background, #070707);
+  --aiui-surface: var(--surface, #121212);
+  --aiui-surface-strong: var(--surface-strong, #171717);
+  --aiui-foreground: var(--foreground, #f4f4f4);
+  --aiui-muted: var(--muted-foreground, #9a9a9a);
+  --aiui-faint: var(--faint, #666);
+  --aiui-border: var(--border, rgba(255, 255, 255, 0.1));
+  --aiui-border-soft: var(--border-soft, rgba(255, 255, 255, 0.065));
+  --aiui-border-strong: var(--border-strong, rgba(255, 255, 255, 0.14));
+  --aiui-selected: var(--selected, rgba(255, 255, 255, 0.085));
+  --aiui-focus-ring: color-mix(in srgb, var(--aiui-foreground) 32%, transparent);
+  --aiui-code: var(--code, "IBM Plex Mono", "SFMono-Regular", Consolas, monospace);
+  position: relative;
+  width: min(100%, 288px);
+  height: 48px;
+  color: var(--aiui-foreground);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.demo-morphing-search,
+.demo-morphing-search *,
+.morphing-search-portal,
+.morphing-search-portal * { box-sizing: border-box; }
+
+.demo-morphing-search.is-icon-only { width: 48px; }
+
+.morphing-search-trigger {
+  width: 100%;
+  height: 100%;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--aiui-surface) 72%, transparent);
+  color: var(--aiui-foreground);
+  cursor: text;
+  box-shadow: inset 0 0 0 1px var(--aiui-border);
+  backdrop-filter: blur(12px);
+  transition: box-shadow 140ms ease;
+}
+
+.demo-morphing-search.is-icon-only .morphing-search-trigger { cursor: pointer; }
+.morphing-search-trigger:hover { box-shadow: inset 0 0 0 1px var(--aiui-border-strong); }
+
+.morphing-search-trigger-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  color: var(--aiui-muted);
+  pointer-events: none;
+}
+
+.morphing-search-trigger-content.is-layered { z-index: 60; }
+.demo-morphing-search.is-icon-only .morphing-search-trigger-content { justify-content: center; padding: 0; }
+.morphing-search-trigger-content > svg { flex: 0 0 auto; }
+.morphing-search-trigger-content > span { min-width: 0; flex: 1; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+
+.morphing-search-trigger-content kbd,
+.morphing-search-input-row kbd {
+  height: 28px;
+  min-width: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid var(--aiui-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--aiui-muted);
+  font-family: var(--aiui-code);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.morphing-search-portal {
+  --aiui-background: var(--background, #070707);
+  --aiui-surface: var(--surface, #121212);
+  --aiui-surface-strong: var(--surface-strong, #171717);
+  --aiui-foreground: var(--foreground, #f4f4f4);
+  --aiui-muted: var(--muted-foreground, #9a9a9a);
+  --aiui-faint: var(--faint, #666);
+  --aiui-border: var(--border, rgba(255, 255, 255, 0.1));
+  --aiui-border-soft: var(--border-soft, rgba(255, 255, 255, 0.065));
+  --aiui-border-strong: var(--border-strong, rgba(255, 255, 255, 0.14));
+  --aiui-selected: var(--selected, rgba(255, 255, 255, 0.085));
+  --aiui-focus-ring: color-mix(in srgb, var(--aiui-foreground) 32%, transparent);
+  --aiui-code: var(--code, "IBM Plex Mono", "SFMono-Regular", Consolas, monospace);
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  color: var(--aiui-foreground);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  pointer-events: none;
+}
+
+.morphing-search-overlay { position: fixed; inset: 0; }
+.morphing-search-backdrop { position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: default; pointer-events: auto; }
+
+.morphing-search-shell {
+  position: fixed;
+  z-index: 1;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--aiui-surface) 92%, transparent);
+  box-shadow: inset 0 0 0 1px var(--aiui-border), 0 24px 80px rgba(0, 0, 0, .48);
+  backdrop-filter: blur(20px);
+}
+
+.morphing-search-dialog {
+  position: fixed;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 12px;
+  pointer-events: auto;
+}
+
+.morphing-search-input-row {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--aiui-border);
+  color: var(--aiui-muted);
+}
+
+.morphing-search-input-row.is-icon-only { padding-inline: 16px; }
+.morphing-search-input-row > svg { flex: 0 0 auto; }
+.morphing-search-input-row input {
+  min-width: 0;
+  height: 40px;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--aiui-foreground);
+  font: inherit;
+  font-size: 14px;
+}
+.morphing-search-input-row input::placeholder { color: var(--aiui-muted); }
+
+.morphing-search-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aiui-border-strong) transparent;
+}
+
+.morphing-search-result {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  outline: 0;
+  background: transparent;
+  color: var(--aiui-foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.morphing-search-result:focus-visible { box-shadow: inset 0 0 0 1px var(--aiui-focus-ring); }
+.morphing-search-result-highlight { position: absolute; inset: 0; border-radius: 8px; background: var(--aiui-selected); }
+.morphing-search-result-icon { position: relative; flex: 0 0 auto; color: var(--aiui-muted); }
+.morphing-search-result-copy { position: relative; min-width: 0; display: grid; gap: 2px; }
+.morphing-search-result-copy strong { overflow: hidden; color: var(--aiui-foreground); font-size: 14px; font-weight: 560; text-overflow: ellipsis; white-space: nowrap; }
+.morphing-search-result-copy small { overflow: hidden; color: var(--aiui-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.morphing-search-empty { margin: 0; padding: 32px 12px; color: var(--aiui-muted); text-align: center; font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .morphing-search-trigger,
+  .morphing-search-result { transition: none; }
+}

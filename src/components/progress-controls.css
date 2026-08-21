@@ -1,0 +1,129 @@
+@import "./shared.css";
+
+.demo-progress-controls {
+  display: grid;
+  width: min(100%, 520px);
+  gap: 8px;
+}
+
+.progress-control-row {
+  position: relative;
+  isolation: isolate;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--aiui-border-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--aiui-surface) 88%, var(--aiui-background));
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.13);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.progress-control-row:focus-within {
+  border-color: var(--aiui-border-strong);
+  box-shadow: 0 0 0 2px var(--aiui-focus-ring), 0 7px 16px rgba(0, 0, 0, 0.13);
+}
+
+.progress-control-fill {
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto 0 0;
+  width: var(--progress-percent);
+  min-width: 0;
+  border-radius: 11px 5px 5px 11px;
+  background: color-mix(in srgb, var(--aiui-foreground) 23%, var(--aiui-surface));
+  pointer-events: none;
+  transition: width 80ms linear, background-color 140ms ease;
+}
+
+.progress-control-fill::after {
+  position: absolute;
+  top: 13px;
+  right: 6px;
+  width: 3px;
+  height: 20px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--aiui-foreground) 22%, transparent);
+  content: "";
+}
+
+.progress-control-row:hover .progress-control-fill,
+.progress-control-row:focus-within .progress-control-fill {
+  background: color-mix(in srgb, var(--aiui-foreground) 27%, var(--aiui-surface));
+}
+
+.progress-control-ticks {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.progress-control-tick {
+  position: absolute;
+  top: 50%;
+  left: var(--tick-position);
+  width: 1.5px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--aiui-foreground) 38%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+.progress-control-label,
+.progress-control-value {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  color: var(--aiui-foreground);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.progress-control-label {
+  left: 16px;
+  font-size: 15px;
+  font-weight: 520;
+  letter-spacing: -0.01em;
+}
+
+.progress-control-value {
+  right: 14px;
+  min-width: 46px;
+  margin: 0;
+  font-family: var(--aiui-code);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.progress-control-row input[type="range"] {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.progress-control-row input[type="range"]::-webkit-slider-thumb {
+  width: 1px;
+  height: 48px;
+  appearance: none;
+}
+
+.progress-control-row input[type="range"]::-moz-range-thumb {
+  width: 1px;
+  height: 48px;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-control-row,
+  .progress-control-fill {
+    transition: none;
+  }
+}

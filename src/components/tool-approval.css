@@ -1,0 +1,12 @@
+@import "./shared.css";
+
+.demo-approval { padding: 20px; border: 1px solid var(--aiui-border); border-radius: 16px; background: var(--aiui-surface); }
+.approval-heading { display: flex; align-items: flex-start; gap: 10px; }
+.approval-heading > div { display: grid; gap: 4px; }
+.approval-heading strong { font-size: 12px; }
+.approval-heading span { color: var(--aiui-muted); font-size: 10.5px; }
+.demo-approval > code { display: block; margin: 16px 0; padding: 10px; border-radius: 8px; background: var(--aiui-selected); color: var(--aiui-muted); font-family: var(--aiui-code); font-size: 10px; }
+.approval-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.approval-actions button { height: 32px; padding: 0 11px; border: 0; border-radius: 8px; background: var(--aiui-selected); color: var(--aiui-muted); font-size: 10px; }
+.approval-actions button.is-primary { background: var(--aiui-foreground); color: var(--aiui-background); }
+.approval-result { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--aiui-muted); font-size: 11px; }
