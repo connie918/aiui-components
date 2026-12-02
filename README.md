@@ -2,6 +2,20 @@
 
 AIUI Components is a bilingual, reusable component library for AI products.
 
+## Craft / 质感细节
+
+`/craft/` is a separate gallery for approved interface details. It includes the material buttons, compact continuous-corner comparison, static chromatic-metal button on a square canvas, and material-node workflow, with interactive demos and bilingual prompt/code copying. It is separate from the component package and does not change the catalog counts below.
+
+Maintain these examples here:
+
+- Prompts and approved-case metadata: `src/craft/cases.js`
+- Complete demos and copyable source: `public/craft/demos/*.html`
+- Preview images: `public/craft/posters/*.webp`
+- Gallery and loading behavior: `src/craft/`
+- [Craft requirements, design, architecture and status](docs/craft/README.md)
+
+The portfolio only contains lightweight covers and links. Run `npm run craft:export-portfolio` when its previews need to be synced. Future edits to the actual cases belong in this AIUI project.
+
 It contains thirteen semantic navigation entries across seven categories. Eleven AIUI-original entries expose 24 implementations, while two attributed beUI MIT entries remain clearly identified as third-party. Equivalent implementations share one documentation page. The public surface is designed for two workflows:
 
 - install the package: `npm install @aiuicomponents/components`

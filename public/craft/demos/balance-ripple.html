@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<!-- AIUI Craft implementation. Design reference: T. Costa / Wealthsimple.
+https://x.com/tcosta/status/2119911774019350838
+The reference retains its authorship. This independent WebGL implementation is MIT-licensed.
+
+AIUI Components original source code is licensed under the MIT terms below.
+Third-party dependencies remain under their own licenses as recorded in
+THIRD_PARTY_NOTICES.md.
+
+MIT License
+
+Copyright (c) 2026 AIUI Components
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>余额水波 · Balance Ripple — AIUI Craft</title>
+</head>
+<body>
+<section id="balance-ripple-demo" aria-label="余额水波交互演示">
+  <div class="balance-stage">
+    <button class="balance-card" type="button" aria-label="隐藏余额" aria-pressed="false">
+      <canvas class="balance-flat" aria-hidden="true"></canvas>
+      <canvas class="balance-gpu" aria-hidden="true" hidden></canvas>
+    </button>
+    <span class="balance-hint" aria-hidden="true">点按卡片上的任意位置</span>
+    <span class="balance-status" role="status">演示余额 $33,481.36</span>
+  </div>
+</section>
+<style>
+  html, body { margin: 0; background: #0a0a0a; color-scheme: dark; }
+  #balance-ripple-demo .balance-stage {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    gap: 20px;
+    padding: 30px 16px 22px;
+    background: #0a0a0a;
+    color: #a1a39e;
+    font: 12px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  }
+  #balance-ripple-demo .balance-card {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    width: min(100%, 352px);
+    aspect-ratio: 352 / 414;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 22px;
+    background: #171c18;
+    box-shadow: 0 0 0 1px #ffffff1a, 0 18px 38px #0008;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #balance-ripple-demo .balance-card:focus-visible {
+    outline: 2px solid #aaa;
+    outline-offset: 5px;
+  }
+  #balance-ripple-demo canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #balance-ripple-demo canvas[hidden] { display: none; }
+  #balance-ripple-demo .balance-hint { letter-spacing: 0.05em; }
+  html[data-embedded] #balance-ripple-demo .balance-stage {
+    align-content: start;
+    gap: 3vw;
+    padding: 7.27vw 0 0;
+  }
+  html[data-embedded] #balance-ripple-demo .balance-card { width: 80vw; }
+  html[data-embedded] #balance-ripple-demo .balance-hint { font-size: clamp(10px, 2.73vw, 14px); }
+  @media (max-width: 370px) {
+    html[data-embedded] #balance-ripple-demo .balance-hint { display: none; }
+  }
+  #balance-ripple-demo .balance-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
+<script>
+(() => {
+  if (window.parent !== window) document.documentElement.dataset.embedded = '';
+  const root = document.getElementById('balance-ripple-demo');
+  const button = root.querySelector('button');
+  const flat = root.querySelector('.balance-flat');
+  const gpu = root.querySelector('.balance-gpu');
+  const status = root.querySelector('.balance-status');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const width = 352;
+  const height = 414;
+  const density = Math.min(devicePixelRatio || 1, 2);
+  const pixelWidth = Math.round(width * density);
+  const pixelHeight = Math.round(height * density);
+
+  function size(canvas) {
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
+    return canvas;
+  }
+
+  function surface() {
+    return size(document.createElement('canvas'));
+  }
+
+  function ink(ctx, value, x, y, fontSize, color, weight = 500) {
+    ctx.font = weight + ' ' + fontSize + 'px -apple-system, BlinkMacSystemFont, Arial, sans-serif';
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  }
+
+  function box(ctx, x, y, w, h, radius, fill, stroke) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  function dots(ctx, x, y, count, radius, gap, color) {
+    ctx.fillStyle = color;
+    for (let i = 0; i < count; i++) {
+      ctx.beginPath();
+      ctx.arc(x + i * gap, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function eye(ctx, hidden) {
+    const x = 313;
+    const y = 37;
+    box(ctx, x - 16, y - 16, 32, 32, 16, '#ffffff13', '#ffffff13');
+    ctx.strokeStyle = '#e9eee6';
+    ctx.lineWidth = 1.45;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y);
+    ctx.quadraticCurveTo(x, y - 10, x + 8, y);
+    ctx.quadraticCurveTo(x, y + 10, x - 8, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, 2.3, 0, Math.PI * 2);
+    ctx.stroke();
+    if (hidden) {
+      ctx.beginPath();
+      ctx.moveTo(x - 7, y + 7);
+      ctx.lineTo(x + 7, y - 7);
+      ctx.stroke();
+    }
+  }
+
+  const values = [
+    5, 9, 19, 22, 35, 42, 51, 48, 58, 61, 59, 66, 63, 68, 66, 73,
+    71, 73, 79, 84, 78, 79, 76, 79, 83, 86, 77, 79, 83, 88, 91,
+    86, 96, 104, 108, 104, 110, 105, 106, 101, 105, 112, 108,
+    118, 113, 116, 110, 115, 121, 122, 126, 124, 135, 132, 137, 134,
+    138, 132, 137, 140, 136, 139
+  ];
+
+  function chart(ctx) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 121, width, 182);
+    ctx.clip();
+    ctx.strokeStyle = '#edf9dd12';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([1, 4]);
+    ctx.beginPath();
+    for (let x = 20.5; x < width; x += 26) {
+      ctx.moveTo(x, 128);
+      ctx.lineTo(x, 295);
+    }
+    for (let y = 134.5; y < 295; y += 26) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const line = new Path2D();
+    values.forEach((value, index) => {
+      const x = index * width / (values.length - 1);
+      const y = 279 - value * 0.92;
+      if (index === 0) line.moveTo(x, y);
+      else line.lineTo(x, y);
+    });
+    const area = new Path2D(line);
+    area.lineTo(width, 299);
+    area.lineTo(0, 299);
+    area.closePath();
+    const fill = ctx.createLinearGradient(0, 151, 0, 299);
+    fill.addColorStop(0, '#b5d4a42f');
+    fill.addColorStop(1, '#b5d4a400');
+    ctx.fillStyle = fill;
+    ctx.fill(area);
+    ctx.strokeStyle = '#c1d6aa';
+    ctx.lineWidth = 1.55;
+    ctx.lineJoin = 'round';
+    ctx.stroke(line);
+    ctx.restore();
+    ink(ctx, '9:30 AM', 22, 319, 12, '#a5aca0');
+    ink(ctx, '4:00 PM', 282, 319, 12, '#a5aca0');
+  }
+
+  function privateMark(ctx) {
+    const mask = document.createElement('canvas');
+    mask.width = 196;
+    mask.height = 38;
+    const letters = mask.getContext('2d');
+    letters.font = '600 22px Georgia, serif';
+    letters.textAlign = 'center';
+    letters.fillText('Balance hidden', 98, 27);
+    const pixels = letters.getImageData(0, 0, 196, 38).data;
+    ctx.fillStyle = '#e1e4df75';
+    for (let y = 1; y < 38; y += 2) {
+      for (let x = 0; x < 196; x += 2) {
+        if (pixels[(y * 196 + x) * 4 + 3] > 98) ctx.fillRect(78 + x, 184 + y, 1.15, 1.15);
+      }
+    }
+  }
+
+  function drawScene(hidden) {
+    const scene = surface();
+    const ctx = scene.getContext('2d');
+    ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+    const base = ctx.createLinearGradient(0, 0, 0, height);
+    base.addColorStop(0, hidden ? '#393b39' : '#344d32');
+    base.addColorStop(0.55, hidden ? '#1b1c1b' : '#1b231c');
+    base.addColorStop(1, '#101110');
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+
+    const glow = ctx.createRadialGradient(308, -12, 0, 287, 0, 311);
+    glow.addColorStop(0, hidden ? '#a6aca228' : '#719455a0');
+    glow.addColorStop(1, '#77976100');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    let grain = 89;
+    for (let i = 0; i < 7800; i++) {
+      grain = (grain * 16807) % 2147483647;
+      const x = grain % width;
+      grain = (grain * 16807) % 2147483647;
+      ctx.fillStyle = i % 2 ? '#ffffff0a' : '#00000010';
+      ctx.fillRect(x, grain % height, 1, 1);
+    }
+
+    ink(ctx, 'Total assets', 22, 36, 13, '#e1e8db');
+    eye(ctx, hidden);
+    if (hidden) {
+      dots(ctx, 29, 69, 5, 5, 16, '#d0d8cb72');
+      dots(ctx, 25, 99, 4, 1.75, 6, '#adb7a79c');
+      privateMark(ctx);
+    } else {
+      ink(ctx, '$33,481.36', 21, 79, 37, '#f7f8f3', 590);
+      ink(ctx, '+$684.56 (+2.09%) today', 23, 101, 13, '#cedfbf');
+      chart(ctx);
+    }
+
+    [ ['Spend & Save', '$7,865.74'], ['Invest', '$25,615.62'] ].forEach(([label, amount], index) => {
+      const x = 12 + index * 168;
+      box(ctx, x + 0.5, 345.5, 159, 56, 12, '#ffffff0b', '#ffffff14');
+      ink(ctx, label, x + 12, 366, 12, '#b6beb2');
+      if (hidden) dots(ctx, x + 15, 383, 4, 2.2, 7, '#d0d8cb74');
+      else ink(ctx, amount, x + 12, 387, 15, '#f2f4ef', 560);
+    });
+    return scene;
+  }
+
+  const scenes = [drawScene(false), drawScene(true)];
+  const flatContext = size(flat).getContext('2d', { alpha: false });
+  size(gpu);
+  let renderer = null;
+  let hidden = false;
+  let animation = null;
+  let frame = 0;
+
+  function createRippleRenderer() {
+    const gl = gpu.getContext('webgl', { alpha: false, antialias: false });
+    if (!gl) return null;
+
+    function shader(type, source) {
+      const object = gl.createShader(type);
+      gl.shaderSource(object, source);
+      gl.compileShader(object);
+      if (!gl.getShaderParameter(object, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(object));
+      }
+      return object;
+    }
+
+    const program = gl.createProgram();
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+      attribute vec2 position;
+      uniform float capture;
+      varying vec2 uv;
+      void main() {
+        gl_Position = vec4(position, 0.0, 1.0);
+        uv = position * vec2(0.5, mix(-0.5, 0.5, capture)) + 0.5;
+      }
+    `));
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+      precision highp float;
+      uniform sampler2D before;
+      uniform sampler2D after;
+      uniform vec2 size;
+      uniform vec2 origin;
+      uniform float radius;
+      uniform float amount;
+      varying vec2 uv;
+      void main() {
+        vec2 offset = uv * size - origin;
+        float distanceToTap = length(offset);
+        float front = distanceToTap - radius;
+        float envelope = exp(-abs(front) * 0.072);
+        float ripple = sin(front * 0.23 + 0.8) * envelope * amount;
+        vec2 direction = offset / max(distanceToTap, 1.0);
+        vec2 bent = clamp(uv + direction * ripple / size, 0.0, 1.0);
+        float reveal = 1.0 - smoothstep(-12.0, 12.0, front + ripple * 0.46);
+        vec3 color = mix(texture2D(before, bent).rgb, texture2D(after, bent).rgb, reveal);
+        color += vec3(0.038, 0.044, 0.034) * envelope * amount / 6.2;
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program));
+    }
+    gl.useProgram(program);
+    gl.viewport(0, 0, pixelWidth, pixelHeight);
+
+    const quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, 'position');
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+    function texture(scene) {
+      const entry = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, entry);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scene);
+      return entry;
+    }
+
+    const textures = scenes.map(texture);
+    const captures = [texture(scenes[0]), texture(scenes[0])];
+    const framebuffer = gl.createFramebuffer();
+    let snapshotIndex = 0;
+    const uniforms = Object.fromEntries(
+      ['before', 'after', 'size', 'origin', 'radius', 'amount', 'capture'].map(name => [
+        name, gl.getUniformLocation(program, name)
+      ])
+    );
+    gl.uniform1i(uniforms.before, 0);
+    gl.uniform1i(uniforms.after, 1);
+    gl.uniform2f(uniforms.size, width, height);
+
+    return {
+      draw(from, to, x, y, radius, amount, capture) {
+        const nextIndex = 1 - snapshotIndex;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, capture ? framebuffer : null);
+        if (capture) {
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, captures[nextIndex], 0);
+        }
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, from === 'snapshot' ? captures[snapshotIndex] : textures[from]);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, textures[to]);
+        gl.uniform2f(uniforms.origin, x, y);
+        gl.uniform1f(uniforms.radius, radius);
+        gl.uniform1f(uniforms.amount, amount);
+        gl.uniform1f(uniforms.capture, Number(capture));
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (capture) snapshotIndex = nextIndex;
+      }
+    };
+  }
+
+  function settle() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    animation = null;
+    flatContext.drawImage(scenes[Number(hidden)], 0, 0);
+    flat.hidden = false;
+    gpu.hidden = true;
+  }
+
+  function drawWave(timestamp, capture = false) {
+    const { from, to, x, y, reach, start, duration } = animation;
+    const progress = Math.min(1, Math.max(0, (timestamp - start) / duration));
+    renderer.draw(from, to, x, y, -18 + progress * reach, 6.2 * (1 - progress * 0.58), capture);
+    return progress;
+  }
+
+  function tick(timestamp) {
+    if (!renderer || drawWave(timestamp) >= 1) settle();
+    else frame = requestAnimationFrame(tick);
+  }
+
+  try {
+    renderer = createRippleRenderer();
+  } catch {
+    renderer = null;
+  }
+
+  button.addEventListener('click', event => {
+    let from = Number(hidden);
+    hidden = !hidden;
+    button.setAttribute('aria-pressed', String(hidden));
+    status.textContent = hidden ? '余额已隐藏' : '演示余额 $33,481.36';
+    if (!renderer || motion.matches || event.detail === 0) {
+      settle();
+      return;
+    }
+
+    const now = performance.now();
+    if (animation) {
+      cancelAnimationFrame(frame);
+      drawWave(now, true);
+      from = 'snapshot';
+    }
+    const rect = button.getBoundingClientRect();
+    const x = Math.min(width, Math.max(0, (event.clientX - rect.left) * width / rect.width));
+    const y = Math.min(height, Math.max(0, (event.clientY - rect.top) * height / rect.height));
+    const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 56;
+    animation = { from, to: Number(hidden), x, y, reach, start: now, duration: Math.max(300, reach * 0.92) };
+    gpu.hidden = false;
+    flat.hidden = true;
+    tick(now);
+  });
+
+  gpu.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    renderer = null;
+    settle();
+  });
+  gpu.addEventListener('webglcontextrestored', () => {
+    try {
+      renderer = createRippleRenderer();
+    } catch {
+      renderer = null;
+    }
+  });
+  motion.addEventListener('change', settle);
+  settle();
+})();
+</script>
+</body>
+</html>

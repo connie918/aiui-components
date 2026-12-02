@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<!-- AIUI Craft implementation license. Visual references retain their authorship.
+AIUI Components original source code is licensed under the MIT terms below.
+Third-party dependencies remain under their own licenses as recorded in
+THIRD_PARTY_NOTICES.md.
+
+MIT License
+
+Copyright (c) 2026 AIUI Components
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>连续圆角对比 — Vibe Craft</title>
+  <style>
+    html, body { margin:0; padding:0; background:#0a0a0a; }
+    #continuous-corners { color:#ededed; background:#0a0a0a; color-scheme:dark; padding:22px 20px 56px; font:400 12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    #continuous-corners * { box-sizing:border-box; }
+    #continuous-corners button, #continuous-corners input { font:inherit; }
+    #continuous-corners button { -webkit-tap-highlight-color:transparent; }
+    #continuous-corners .cc-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:340px; margin:0 auto; }
+    #continuous-corners .cc-sample { display:flex; flex-direction:column; align-items:center; min-width:0; gap:15px; }
+    #continuous-corners .cc-label { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:3px 5px; margin:0; min-height:18px; font-size:12px; font-weight:400; color:#b9b9b9; }
+    #continuous-corners .cc-label small { color:#7f7f7f; font-size:10px; white-space:nowrap; }
+    #continuous-corners .cc-key { --cc-radius:28px; position:relative; display:grid; place-items:center; width:clamp(88px,26vw,112px); max-width:100%; aspect-ratio:1; padding:0; border:0; border-radius:var(--cc-radius); background:transparent; cursor:pointer; isolation:isolate; }
+    #continuous-corners .cc-shape { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 6px 9px #0009) drop-shadow(0 1px 1px #000); pointer-events:none; }
+    #continuous-corners .cc-face { fill:url(#cc-face-fill); stroke:#f8f8f8; stroke-width:.7; }
+    #continuous-corners .cc-rim { fill:none; stroke:url(#cc-rim-fill); stroke-width:1; }
+    #continuous-corners .cc-sheen { fill:#fff; opacity:0; }
+    #continuous-corners .cc-word { position:relative; color:#353535; font-size:24px; font-weight:500; letter-spacing:-.055em; text-shadow:0 1px 0 #fff9; pointer-events:none; }
+    #continuous-corners .cc-key:not(:disabled):active .cc-sheen { fill:#000; opacity:.06; }
+    #continuous-corners .cc-controls { display:grid; grid-template-columns:auto minmax(0,1fr) 35px; align-items:center; gap:12px; max-width:340px; margin:20px auto 0; color:#999; font-size:11px; }
+    #continuous-corners .cc-controls output { color:#c2c2c2; text-align:right; font-variant-numeric:tabular-nums; }
+    #continuous-corners .cc-range { display:block; width:100%; min-width:0; height:24px; margin:0; padding:0; appearance:none; -webkit-appearance:none; background:transparent; accent-color:#dedede; cursor:ew-resize; }
+    #continuous-corners .cc-range::-webkit-slider-runnable-track { height:3px; background:linear-gradient(to right,#bebebe 0 var(--cc-progress,57.143%),#303030 var(--cc-progress,57.143%) 100%); border-radius:2px; }
+    #continuous-corners .cc-range::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:13px; height:13px; margin-top:-5px; border:1px solid #dedede; border-radius:50%; background:linear-gradient(#fafafa,#c6c6c6); box-shadow:0 1px 3px #000c; }
+    #continuous-corners .cc-range::-moz-range-track { height:3px; background:#303030; border-radius:2px; }
+    #continuous-corners .cc-range::-moz-range-progress { height:3px; background:#bebebe; border-radius:2px; }
+    #continuous-corners .cc-range::-moz-range-thumb { width:12px; height:12px; border:1px solid #dedede; border-radius:50%; background:linear-gradient(#fafafa,#c6c6c6); }
+    #continuous-corners .cc-details { max-width:340px; margin:8px auto 0; }
+    #continuous-corners .cc-details summary { display:flex; align-items:center; gap:7px; min-height:28px; width:fit-content; color:#929292; font-size:11px; list-style:none; cursor:pointer; }
+    #continuous-corners .cc-details summary::-webkit-details-marker { display:none; }
+    #continuous-corners .cc-details summary::after { content:"+"; color:#686868; font-size:13px; }
+    #continuous-corners .cc-details[open] summary::after { content:"−"; }
+    #continuous-corners .cc-lenses { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:10px; padding:12px 0; border-top:1px solid #222; }
+    #continuous-corners .cc-zoom { display:block; width:100%; height:82px; overflow:hidden; }
+    #continuous-corners .cc-zoom-current { fill:none; stroke:#d8d8d8; stroke-width:1.2; }
+    #continuous-corners .cc-zoom-other { fill:none; stroke:#747474; stroke-width:1; stroke-dasharray:3 4; opacity:0; }
+    #continuous-corners[data-overlay="true"] .cc-zoom-other { opacity:1; }
+    #continuous-corners .cc-zoom-box { fill:none; stroke:#282828; stroke-width:1; stroke-dasharray:2 5; }
+    #continuous-corners .cc-inspect { display:flex; align-items:center; gap:8px; min-height:28px; color:#999; font-size:11px; cursor:pointer; }
+    #continuous-corners .cc-inspect input { width:14px; height:14px; margin:0; accent-color:#d6d6d6; }
+    #continuous-corners .cc-inspect span { color:#6f6f6f; margin-left:auto; }
+    #continuous-corners .cc-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @supports(corner-shape:superellipse(1.25)) {
+      #continuous-corners .cc-smooth .cc-key { corner-shape:superellipse(1.25); }
+    }
+    @media(hover:hover) and (pointer:fine) {
+      #continuous-corners .cc-key:hover .cc-sheen { opacity:.08; }
+      #continuous-corners .cc-key:not(:disabled):active .cc-sheen { fill:#000; opacity:.06; }
+      #continuous-corners .cc-details summary:hover { color:#ddd; }
+    }
+    @media(prefers-reduced-motion:no-preference) {
+      #continuous-corners .cc-key { transition:transform 150ms ease-out; }
+      #continuous-corners .cc-sheen { transition:opacity 150ms ease-out; }
+      #continuous-corners .cc-key:not(:disabled):active { transform:scale(.96); }
+    }
+    @media(pointer:coarse) {
+      #continuous-corners .cc-range, #continuous-corners .cc-details summary, #continuous-corners .cc-inspect { min-height:44px; }
+    }
+  </style>
+</head>
+<body>
+<div id="continuous-corners" data-overlay="false" aria-label="相同尺寸和半径的普通圆角与连续圆角对比，连续圆角为 Web 近似">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden"><defs>
+    <linearGradient id="cc-face-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0f0f0"/><stop offset=".55" stop-color="#e5e5e5"/><stop offset="1" stop-color="#d6d6d6"/></linearGradient>
+    <linearGradient id="cc-rim-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#777" stop-opacity=".6"/></linearGradient>
+  </defs></svg>
+  <div class="cc-pair">
+    <section class="cc-sample" aria-label="普通圆角">
+      <h2 class="cc-label">普通圆角</h2>
+      <button type="button" class="cc-key" aria-label="试按普通圆角样块"><svg class="cc-shape" aria-hidden="true"><path class="cc-face"/><path class="cc-rim"/><path class="cc-sheen"/></svg><span class="cc-word">soft</span></button>
+    </section>
+    <section class="cc-sample cc-smooth" aria-label="连续圆角，Web 近似">
+      <h2 class="cc-label">连续圆角<small>Web 近似</small></h2>
+      <button type="button" class="cc-key" aria-label="试按连续圆角样块"><svg class="cc-shape" aria-hidden="true"><path class="cc-face"/><path class="cc-rim"/><path class="cc-sheen"/></svg><span class="cc-word">soft</span></button>
+    </section>
+  </div>
+  <div class="cc-controls"><label for="cc-radius">半径</label><input id="cc-radius" class="cc-range" type="range" min="12" max="40" step="1" value="28"><output for="cc-radius" id="cc-radius-value">28 px</output></div>
+  <details class="cc-details" id="cc-details">
+    <summary>放大转角</summary>
+    <div class="cc-lenses">
+      <svg class="cc-zoom" role="img" aria-label="普通圆角右上角，放大四倍"><path class="cc-zoom-box"/><path class="cc-zoom-current"/><path class="cc-zoom-other"/></svg>
+      <svg class="cc-zoom" role="img" aria-label="连续圆角右上角，放大四倍"><path class="cc-zoom-box"/><path class="cc-zoom-current"/><path class="cc-zoom-other"/></svg>
+    </div>
+    <label class="cc-inspect"><input id="cc-overlay" type="checkbox">叠加对照轮廓<span aria-hidden="true">4×</span></label>
+  </details>
+  <span class="cc-sr" id="cc-status" role="status" aria-live="polite"></span>
+</div>
+<script>
+(() => {
+  const root=document.getElementById('continuous-corners');
+  const radiusInput=root.querySelector('#cc-radius');
+  const radiusValue=root.querySelector('#cc-radius-value');
+  const details=root.querySelector('#cc-details');
+  const overlayInput=root.querySelector('#cc-overlay');
+  const samples=[...root.querySelectorAll('.cc-sample')];
+  const lenses=[...root.querySelectorAll('.cc-zoom')];
+  const smoothN=Math.pow(2,1.25);
+  const f=n=>Number(n.toFixed(4));
+  let radius=28,frame=0;
+
+  // CSS superellipse(k) uses exponent 2^k. This is a Web approximation,
+  // not Apple's private curve. Dense SVG samples also work without corner-shape.
+  // Reference: https://drafts.csswg.org/css-borders-4/#corner-shape
+  function rectPath(w,h,r,n,inset=0) {
+    const x=inset,y=inset,ww=w-2*inset,hh=h-2*inset;
+    const rr=Math.max(.01,Math.min(r-inset,ww/2,hh/2)),q=[];
+    for(let i=0;i<=160;i++) {
+      const t=(Math.PI/2)*i/160;
+      q.push([rr*Math.pow(Math.sin(t),2/n),rr*(1-Math.pow(Math.cos(t),2/n))]);
+    }
+    let d=`M${f(x+rr)},${f(y)} L${f(x+ww-rr)},${f(y)}`;
+    q.slice(1).forEach(([a,b])=>{d+=` L${f(x+ww-rr+a)},${f(y+b)}`;});
+    d+=` L${f(x+ww)},${f(y+hh-rr)}`;
+    q.slice(1).forEach(([a,b])=>{d+=` L${f(x+ww-b)},${f(y+hh-rr+a)}`;});
+    d+=` L${f(x+rr)},${f(y+hh)}`;
+    q.slice(1).forEach(([a,b])=>{d+=` L${f(x+rr-a)},${f(y+hh-b)}`;});
+    d+=` L${f(x)},${f(y+rr)}`;
+    q.slice(1).forEach(([a,b])=>{d+=` L${f(x+b)},${f(y+rr-a)}`;});
+    return d+' Z';
+  }
+  function cornerPath(r,n,width,height) {
+    const right=width-10,top=10,rr=r*4;
+    let d=`M${f(right-rr-24)},${top} L${f(right-rr)},${top}`;
+    for(let i=1;i<=240;i++) {
+      const t=Math.PI/2*i/240;
+      const a=rr*Math.pow(Math.sin(t),2/n),b=rr*(1-Math.pow(Math.cos(t),2/n));
+      d+=` L${f(right-rr+a)},${f(top+b)}`;
+    }
+    return d+` L${right},${f(Math.max(height+20,top+rr+24))}`;
+  }
+  function measure() {
+    if(window.parent!==window)window.parent.postMessage({type:'vibe-craft:resize',height:Math.ceil(root.getBoundingClientRect().height)},'*');
+  }
+  function draw() {
+    frame=0;
+    radiusValue.textContent=radius+' px';
+    radiusInput.style.setProperty('--cc-progress',((radius-12)/28*100)+'%');
+    samples.forEach((sample,index)=>{
+      const key=sample.querySelector('.cc-key'),shape=sample.querySelector('.cc-shape');
+      const size=key.getBoundingClientRect().width,n=index?smoothN:2;
+      shape.setAttribute('viewBox',`0 0 ${size} ${size}`);
+      key.style.setProperty('--cc-radius',radius+'px');
+      shape.querySelector('.cc-face').setAttribute('d',rectPath(size,size,radius,n,.5));
+      shape.querySelector('.cc-rim').setAttribute('d',rectPath(size,size,radius,n,1.1));
+      shape.querySelector('.cc-sheen').setAttribute('d',rectPath(size,size,radius,n,1.5));
+    });
+    if(details.open)lenses.forEach((lens,index)=>{
+      const width=lens.getBoundingClientRect().width,height=82;
+      lens.setAttribute('viewBox',`0 0 ${width} ${height}`);
+      lens.querySelector('.cc-zoom-current').setAttribute('d',cornerPath(radius,index?smoothN:2,width,height));
+      lens.querySelector('.cc-zoom-other').setAttribute('d',cornerPath(radius,index?2:smoothN,width,height));
+      lens.querySelector('.cc-zoom-box').setAttribute('d',`M0 10 H${f(width-10)} V${height}`);
+    });
+    measure();
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
+  radiusInput.addEventListener('input',()=>{radius=Number(radiusInput.value);schedule();});
+  details.addEventListener('toggle',schedule);
+  overlayInput.addEventListener('change',()=>{root.dataset.overlay=String(overlayInput.checked);});
+  root.querySelectorAll('.cc-key').forEach((key,index)=>key.addEventListener('click',()=>{
+    root.querySelector('#cc-status').textContent=(index?'连续圆角':'普通圆角')+'样块已按下';
+  }));
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(schedule).observe(root);
+  window.addEventListener('message',event=>{if(event.source===window.parent&&event.data?.type==='vibe-craft:measure')measure();});
+  draw();
+})();
+</script>
+</body>
+</html>

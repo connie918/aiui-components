@@ -1,0 +1,51 @@
+:root { color-scheme:dark; font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; color:#f4f4f4; background:#0a0a0a; font-synthesis:none; -webkit-font-smoothing:antialiased; }
+* { box-sizing:border-box; }
+body { margin:0; }
+button,textarea { font:inherit; }
+button { cursor:pointer; color:inherit; -webkit-tap-highlight-color:transparent; }
+a { color:inherit; text-decoration:none; }
+:is(a,button,summary,textarea):focus-visible { outline:2px solid #777; outline-offset:3px; }
+.craft-header { position:sticky; top:0; z-index:10; height:48px; background:#0a0a0aee; backdrop-filter:blur(18px); border-bottom:1px solid #ffffff08; }
+.craft-header-inner { display:flex; align-items:center; gap:34px; width:min(1280px,calc(100% - 32px)); height:48px; margin:0 auto; }
+.craft-brand { display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:600; white-space:nowrap; }
+.craft-brand img { width:28px; height:28px; object-fit:contain; }
+.craft-nav { display:flex; align-items:center; gap:28px; color:#9a9a9a; font-size:13px; }
+.craft-locale { margin-left:auto; padding:7px 0 7px 12px; border:0; background:transparent; color:#a1a1a1; font-size:12px; white-space:nowrap; }
+.craft-main { width:min(1280px,calc(100% - 32px)); margin:0 auto; padding:48px 0 64px; }
+.craft-gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:24px; }
+.craft-case { position:relative; min-width:0; border:1px solid #242424; border-radius:24px; background:#0a0a0a; scroll-margin-top:72px; }
+.craft-case-wide { grid-column:1 / -1; }
+.craft-preview { position:relative; overflow:hidden; border-radius:23px; }
+.craft-preview iframe { display:block; width:100%; border:0; background:#0a0a0a; }
+.craft-poster { display:block; position:relative; width:100%; padding:0; border:0; background:#0a0a0a; }
+.craft-poster img { display:block; width:100%; height:100%; object-fit:contain; }
+.craft-play { position:absolute; left:16px; bottom:18px; display:flex; align-items:center; gap:6px; color:#b8b8b8; font-size:11px; }
+.craft-actions { position:absolute; z-index:2; right:16px; top:calc(var(--craft-actions-top,100%) - 48px); display:flex; gap:6px; }
+.craft-case:has(.craft-tools-body) > .craft-actions { position:relative; top:auto; right:auto; justify-content:flex-end; margin:-48px 16px 16px; }
+.craft-tool { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:32px; padding:0 9px; border:1px solid #333; border-radius:5px; background:#181818; color:#c2c2c2; font-size:11px; white-space:nowrap; }
+.craft-tool:disabled { cursor:wait; opacity:.6; }
+.craft-icon { width:32px; padding:0; }
+.craft-playback { position:absolute; top:14px; right:14px; display:flex; gap:6px; z-index:2; }
+.craft-actions,.craft-playback { opacity:0; pointer-events:none; transition:opacity 120ms ease; }
+.craft-case:focus-within .craft-actions,.craft-case:focus-within .craft-playback,.craft-case:has(.craft-tools-body) .craft-actions,.craft-case:has(.craft-tools-body) .craft-playback { opacity:1; pointer-events:auto; }
+.craft-tools-body { padding:16px; border-top:1px solid #242424; }
+.craft-prompt-languages { display:flex; align-items:center; gap:4px; color:#aaa; font-size:11px; padding-bottom:10px; }
+.craft-prompt-languages > span { margin-right:8px; }
+.craft-prompt-languages button { padding:6px 8px; border:0; border-radius:4px; background:transparent; color:#888; font-size:11px; }
+.craft-prompt-languages button[aria-pressed="true"] { background:#292929; color:#f4f4f4; }
+.craft-tools-body details { border-top:1px solid #242424; }
+.craft-tools-body summary { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; color:#aaa; font-size:11px; cursor:pointer; }
+.craft-tools-body summary span { min-width:0; color:#777; font-size:10px; overflow-wrap:anywhere; }
+.craft-tools-body pre { margin:0; padding:4px 0 16px; white-space:pre-wrap; overflow-wrap:anywhere; color:#bcbcbc; font:400 12px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.craft-source { display:block; width:100%; min-height:280px; max-height:520px; padding:12px; resize:vertical; border:1px solid #303030; border-radius:5px; background:#111; color:#bcbcbc; font:400 11px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.craft-references { display:flex; flex-wrap:wrap; gap:9px 14px; margin-top:14px; color:#999; font-size:11px; }
+.craft-references a { display:inline-flex; align-items:center; gap:4px; }
+.craft-feedback { margin:0 0 12px; color:#bcbcbc; font-size:12px; line-height:1.7; }
+.craft-feedback button { margin-left:10px; }
+.craft-boundary { margin:14px 0 0; color:#808080; font-size:11px; line-height:1.8; }
+.craft-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+@media(hover:hover) and (pointer:fine) { .craft-case:hover .craft-actions,.craft-case:hover .craft-playback { opacity:1; pointer-events:auto; } .craft-tool:hover { border-color:#666; color:#eee; } .craft-nav a:hover,.craft-locale:hover,.craft-references a:hover { color:#f4f4f4; } }
+@media(max-width:1100px) { .craft-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:680px) { .craft-header { height:auto; } .craft-header-inner { flex-wrap:wrap; gap:0 16px; height:auto; min-height:48px; } .craft-nav { order:3; width:100%; gap:24px; height:36px; font-size:12px; } .craft-main { padding-top:24px; } .craft-gallery { grid-template-columns:1fr; gap:20px; } .craft-actions,.craft-playback { opacity:1; pointer-events:auto; } }
+@media(pointer:coarse) { .craft-actions,.craft-playback { opacity:1; pointer-events:auto; } .craft-tool,.craft-locale,.craft-tools-body summary,.craft-prompt-languages button { min-height:44px; } .craft-icon { width:44px; } .craft-actions { top:calc(100% - 54px); } .craft-case:has(.craft-tools-body) > .craft-actions { margin-top:-54px; margin-bottom:10px; } }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; scroll-behavior:auto!important; } }

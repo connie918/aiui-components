@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Clipboard,
   Command,
   Copy,
   Menu,
@@ -16,64 +15,17 @@ import {
 import aiuiLogo from "./assets/aiui-logo.png";
 import { componentGroups, components } from "./registry.js";
 import { trackAiuiEvent } from "./analytics.js";
+import { CodeBlock, CopyButton, Installation, copyLabels, writeClipboard } from "./site-code.jsx";
+import { sectionLabels, sections, siteLinks } from "./site-navigation.js";
+import { SitePage } from "./SitePage.jsx";
 
-const packageCommands = {
-  npm: "npm install @aiuicomponents/components",
-  pnpm: "pnpm add @aiuicomponents/components",
-  yarn: "yarn add @aiuicomponents/components",
-  bun: "bun add @aiuicomponents/components",
-};
-
-const copyLabels = {
-  en: { idle: "Copy source", done: "Copied" },
-  zh: { idle: "复制源码", done: "已复制" },
-};
-
-async function writeClipboard(value) {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(value);
-      return true;
-    }
-  } catch {
-    // Fall through to the legacy copy path for restricted preview browsers.
-  }
-
-  const field = document.createElement("textarea");
-  field.value = value;
-  field.setAttribute("readonly", "");
-  field.style.position = "fixed";
-  field.style.opacity = "0";
-  document.body.appendChild(field);
-  field.select();
-  const copied = document.execCommand("copy");
-  field.remove();
-  return copied;
-}
-
-function CopyButton({ value, locale, compact = false, eventName, eventProperties }) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    const success = await writeClipboard(value);
-    setCopied(success);
-    if (success) {
-      if (eventName) trackAiuiEvent(eventName, eventProperties);
-      window.setTimeout(() => setCopied(false), 1400);
-    }
-  };
-
-  return (
-    <button className={`icon-action${compact ? " is-compact" : ""}`} type="button" onClick={copy} aria-label={compact ? (copied ? copyLabels[locale].done : copyLabels[locale].idle) : undefined}>
-      {copied ? <Check size={14} /> : <Clipboard size={14} />}
-      {!compact && <span>{copied ? copyLabels[locale].done : copyLabels[locale].idle}</span>}
-    </button>
-  );
+function readLocale() {
+  return new URLSearchParams(window.location.search).get("lang") === "zh" ? "zh" : "en";
 }
 
 function Brand() {
   return (
-    <a className="brand" href="#top" aria-label="AIUI Components home">
+    <a className="brand" href="#elements" aria-label="AIUI Components home">
       <img className="brand-mark" src={aiuiLogo} alt="" aria-hidden="true" />
       <span>AIUI Components</span>
     </a>
@@ -88,19 +40,20 @@ function GithubMark({ size = 16 }) {
   );
 }
 
-function Header({ locale, onToggleLocale, openSearch, openMenu, theme, setTheme }) {
+function Header({ section, locale, onToggleLocale, openSearch, openMenu, theme, setTheme }) {
   const labels = locale === "en"
-    ? { docs: "Docs", elements: "Elements", resources: "Resources", about: "About", search: "Search", github: "Open GitHub repository" }
-    : { docs: "文档", elements: "组件", resources: "资源", about: "关于", search: "搜索", github: "打开 GitHub 仓库" };
+    ? { nav: "Primary navigation", search: "Search", github: "Open GitHub repository" }
+    : { nav: "主导航", search: "搜索", github: "打开 GitHub 仓库" };
   return (
     <header className="site-header">
-      <nav className="header-inner" aria-label="Primary navigation">
+      <nav className="header-inner" aria-label={labels.nav}>
         <Brand />
         <div className="desktop-nav">
-          <a href="#docs">{labels.docs}</a>
-          <a className="is-current" href="#elements">{labels.elements}</a>
-          <a href="#resources">{labels.resources}</a>
-          <a href="#about">{labels.about}</a>
+          {sections.map((id) => (
+            <a key={id} href={`#${id}`} aria-current={id === section ? "page" : undefined}>
+              {sectionLabels[locale][id]}
+            </a>
+          ))}
         </div>
         <div className="header-actions">
           <button className="search-trigger" type="button" onClick={openSearch}>
@@ -116,7 +69,7 @@ function Header({ locale, onToggleLocale, openSearch, openMenu, theme, setTheme 
           </button>
           <a
             className="header-icon-button"
-            href="https://github.com/connie918/aiui-components"
+            href={siteLinks.repository}
             target="_blank"
             rel="noreferrer"
             aria-label={labels.github}
@@ -138,7 +91,7 @@ function ComponentNavigation({ activeId, onSelect, locale, query = "", onClose }
 
   return (
     <nav className="component-nav" aria-label="Component catalog">
-      <button className="catalog-heading" type="button" onClick={() => onSelect(components[0].id)}>
+      <button className="catalog-heading" type="button" onClick={() => { onSelect(components[0].id); onClose?.(); }}>
         <span>{locale === "en" ? "Elements" : "组件"}</span>
         <span>{components.length}</span>
       </button>
@@ -193,24 +146,6 @@ function SearchDialog({ open, onClose, activeId, onSelect, locale }) {
         </div>
       </section>
     </div>
-  );
-}
-
-function CodeBlock({ code, locale, label, componentId }) {
-  return (
-    <section className="code-section">
-      <div className="section-heading-row">
-        <h2>{label}</h2>
-        <CopyButton
-          value={code}
-          locale={locale}
-          compact
-          eventName="copy_source"
-          eventProperties={{ component: componentId, location: "usage" }}
-        />
-      </div>
-      <pre><code>{code}</code></pre>
-    </section>
   );
 }
 
@@ -375,8 +310,7 @@ function PreviewStage({ item, locale, sectionId = "preview" }) {
   );
 }
 
-function Article({ item, locale, onOpenMenu }) {
-  const [manager, setManager] = useState("npm");
+function Article({ item, locale, onOpenMenu, onSelect }) {
   const previous = components[item.index - 2];
   const next = components[item.index];
   const text = item.copy[locale];
@@ -404,26 +338,7 @@ function Article({ item, locale, onOpenMenu }) {
         ))}
       </div>
 
-      <section className="doc-section" id="installation">
-        <div className="section-heading-row">
-          <h2>{locale === "en" ? "Installation" : "安装"}</h2>
-          <div className="package-tabs" aria-label="Package manager">
-            {Object.keys(packageCommands).map((name) => (
-              <button key={name} type="button" aria-pressed={manager === name} onClick={() => setManager(name)}>{name}</button>
-            ))}
-          </div>
-        </div>
-        <div className="command-row">
-          <code>{packageCommands[manager]}</code>
-          <CopyButton
-            value={packageCommands[manager]}
-            locale={locale}
-            compact
-            eventName="copy_install"
-            eventProperties={{ component: item.id, manager, location: "installation" }}
-          />
-        </div>
-      </section>
+      <Installation locale={locale} componentId={item.id} />
 
       <div className={`implementation-docs-list${isGrouped ? " is-grouped" : ""}`}>
         {implementations.map((implementation, implementationIndex) => (
@@ -458,8 +373,8 @@ function Article({ item, locale, onOpenMenu }) {
       </div>
 
       <nav className="article-pagination" aria-label="Adjacent components">
-        {previous ? <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aiui:select", { detail: previous.id }))}><ChevronLeft size={14} /> {String(previous.index).padStart(2, "0")} {locale === "en" ? previous.name : previous.zh}</button> : <span />}
-        {next ? <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aiui:select", { detail: next.id }))}>{String(next.index).padStart(2, "0")} {locale === "en" ? next.name : next.zh} <ChevronRight size={14} /></button> : <span />}
+        {previous ? <button type="button" onClick={() => onSelect(previous.id)}><ChevronLeft size={14} /> {String(previous.index).padStart(2, "0")} {locale === "en" ? previous.name : previous.zh}</button> : <span />}
+        {next ? <button type="button" onClick={() => onSelect(next.id)}>{String(next.index).padStart(2, "0")} {locale === "en" ? next.name : next.zh} <ChevronRight size={14} /></button> : <span />}
       </nav>
     </article>
   );
@@ -467,15 +382,15 @@ function Article({ item, locale, onOpenMenu }) {
 
 function Footer({ locale }) {
   const labels = locale === "en"
-    ? { product: "Product", elements: "Elements", docs: "Documentation", changelog: "Changelog", open: "Open source", license: "MIT license", source: "Source", contribute: "Contribute", community: "Community", contact: "Contact" }
-    : { product: "产品", elements: "组件", docs: "文档", changelog: "更新记录", open: "开源", license: "MIT 许可证", source: "源码", contribute: "参与贡献", community: "社区", contact: "联系" };
+    ? { product: "Product", docs: "Documentation", open: "Open source", license: "MIT license", source: "Source", contribute: "Contribute", community: "Community", contact: "Contact" }
+    : { product: "产品", docs: "文档", open: "开源", license: "MIT 许可证", source: "源码", contribute: "参与贡献", community: "社区", contact: "联系" };
   return (
-    <footer id="about">
+    <footer>
       <div className="footer-inner">
         <div className="footer-brand"><Brand /><p>{locale === "en" ? "Reusable interfaces for AI products." : "面向 AI 产品的可复用界面组件。"}</p></div>
-        <div><p>{labels.product}</p><a href="#elements">{labels.elements}</a><a href="#docs">{labels.docs}</a><a href="#resources">{labels.changelog}</a></div>
-        <div><p>{labels.open}</p><a href="#license">{labels.license}</a><a href="https://github.com/connie918/aiui-components" target="_blank" rel="noreferrer">{labels.source}</a><a href="https://github.com/connie918/aiui-components/issues" target="_blank" rel="noreferrer">{labels.contribute}</a></div>
-        <div><p>{labels.community}</p><a href="https://www.npmjs.com/package/@aiuicomponents/components" onClick={() => trackAiuiEvent("npm_click", { location: "footer" })}>npm</a><a href="mailto:hello@aiuicomponents.com">{labels.contact}</a></div>
+        <div><p>{labels.product}</p><a href="#elements">{sectionLabels[locale].elements}</a><a href="#docs">{labels.docs}</a><a href="#resources">{sectionLabels[locale].resources}</a></div>
+        <div><p>{labels.open}</p><a href={siteLinks.license} target="_blank" rel="noreferrer">{labels.license}</a><a href={siteLinks.repository} target="_blank" rel="noreferrer">{labels.source}</a><a href={siteLinks.issues} target="_blank" rel="noreferrer">{labels.contribute}</a></div>
+        <div><p>{labels.community}</p><a href={siteLinks.npm} onClick={() => trackAiuiEvent("npm_click", { location: "footer" })}>npm</a><a href="mailto:hello@aiuicomponents.com">{labels.contact}</a></div>
       </div>
       <div className="footer-bottom"><span>© 2026 AIUI Components</span><span>中文 / English</span></div>
     </footer>
@@ -483,12 +398,14 @@ function Footer({ locale }) {
 }
 
 export function App() {
-  const [activeId, setActiveId] = useState(components[0].id);
-  const [locale, setLocale] = useState("en");
+  const [hash, setHash] = useState(() => window.location.hash);
+  const [locale, setLocale] = useState(readLocale);
   const [theme, setTheme] = useState("dark");
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const active = useMemo(() => components.find((item) => item.id === activeId) ?? components[0], [activeId]);
+  const [fragment, componentId] = hash.slice(1).split("/");
+  const section = ["docs", "resources", "about"].includes(fragment) ? fragment : "elements";
+  const active = (fragment === "elements" && components.find((item) => item.id === componentId)) || components[0];
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -496,8 +413,30 @@ export function App() {
   }, [theme, locale]);
 
   useEffect(() => {
-    trackAiuiEvent("view_component", { component: active.id, locale });
-  }, [active.id]);
+    const updateLocation = () => {
+      setHash(window.location.hash);
+      setLocale(readLocale());
+    };
+    window.addEventListener("hashchange", updateLocation);
+    window.addEventListener("popstate", updateLocation);
+    return () => {
+      window.removeEventListener("hashchange", updateLocation);
+      window.removeEventListener("popstate", updateLocation);
+    };
+  }, []);
+
+  useEffect(() => {
+    const anchor = document.getElementById(hash.slice(1));
+    if (anchor && anchor.tagName !== "MAIN") {
+      anchor.scrollIntoView({ block: "start", behavior: "instant" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [hash]);
+
+  useEffect(() => {
+    if (section === "elements") trackAiuiEvent("view_component", { component: active.id, locale });
+  }, [section, active.id, locale]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -510,39 +449,42 @@ export function App() {
         setMenuOpen(false);
       }
     };
-    const onSelect = (event) => {
-      setActiveId(event.detail);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("aiui:select", onSelect);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("aiui:select", onSelect);
-    };
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   const selectComponent = (id) => {
-    setActiveId(id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const destination = `#elements/${id}`;
+    if (window.location.hash === destination) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else {
+      window.location.hash = destination;
+    }
   };
 
   const toggleLocale = () => {
     const nextLocale = locale === "en" ? "zh" : "en";
     setLocale(nextLocale);
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", nextLocale);
+    window.history.replaceState(null, "", url);
     trackAiuiEvent("language_switch", { from: locale, to: nextLocale });
   };
 
   return (
     <div id="top" className="site-shell">
-      <Header locale={locale} onToggleLocale={toggleLocale} openSearch={() => setSearchOpen(true)} openMenu={() => setMenuOpen(true)} theme={theme} setTheme={setTheme} />
-      <main id="elements" className="catalog-layout">
-        <aside className="desktop-sidebar"><ComponentNavigation activeId={activeId} locale={locale} onSelect={selectComponent} /></aside>
-        <Article key={active.id} item={active} locale={locale} onOpenMenu={() => setMenuOpen(true)} />
-      </main>
+      <Header section={section} locale={locale} onToggleLocale={toggleLocale} openSearch={() => setSearchOpen(true)} openMenu={() => setMenuOpen(true)} theme={theme} setTheme={setTheme} />
+      {section === "elements" ? (
+        <main id="elements" className="catalog-layout">
+          <aside className="desktop-sidebar"><ComponentNavigation activeId={active.id} locale={locale} onSelect={selectComponent} /></aside>
+          <Article key={active.id} item={active} locale={locale} onOpenMenu={() => setMenuOpen(true)} onSelect={selectComponent} />
+        </main>
+      ) : (
+        <SitePage section={section} locale={locale} />
+      )}
       <Footer locale={locale} />
 
-      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} activeId={activeId} onSelect={selectComponent} locale={locale} />
+      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} activeId={active.id} onSelect={selectComponent} locale={locale} />
       {menuOpen && (
         <div className="mobile-drawer-backdrop" onMouseDown={() => setMenuOpen(false)}>
           <aside className="mobile-drawer" onMouseDown={(event) => event.stopPropagation()}>
@@ -551,7 +493,7 @@ export function App() {
               <span>{locale === "en" ? "Language" : "语言"}</span>
               <strong>{locale === "en" ? "中文" : "English"}</strong>
             </button>
-            <ComponentNavigation activeId={activeId} locale={locale} onSelect={selectComponent} onClose={() => setMenuOpen(false)} />
+            <ComponentNavigation activeId={active.id} locale={locale} onSelect={selectComponent} onClose={() => setMenuOpen(false)} />
           </aside>
         </div>
       )}

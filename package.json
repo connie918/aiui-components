@@ -58,6 +58,7 @@
     "prepublishOnly": "node scripts/verify-release-ready.mjs",
     "pack:check": "npm_config_cache=.npm-cache npm pack --dry-run",
     "preview": "vite preview",
+    "craft:export-portfolio": "node scripts/export-portfolio-craft.mjs",
     "test:copy": "node scripts/verify-copy-paste.mjs",
     "test:catalog": "node scripts/verify-catalog.mjs",
     "test:public": "node scripts/verify-public-package.mjs",

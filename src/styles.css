@@ -57,7 +57,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .brand-mark { display: block; width: 28px; height: 28px; object-fit: contain; flex: 0 0 28px; }
 .desktop-nav { display: flex; gap: 28px; font-size: 13px; color: var(--muted-foreground); }
-.desktop-nav a:hover, .desktop-nav a.is-current { color: var(--foreground); }
+.desktop-nav a:hover, .desktop-nav a[aria-current="page"] { color: var(--foreground); }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .search-trigger { height: 30px; min-width: 102px; display: flex; align-items: center; gap: 7px; padding: 0 9px; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface); color: var(--muted-foreground); font-size: 12px; }
 .search-trigger kbd { margin-left: auto; display: flex; align-items: center; gap: 2px; font-family: var(--code); font-size: 10px; }
@@ -68,6 +68,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .mobile-menu-button { display: none; }
 
 .catalog-layout { width: min(1280px, calc(100% - 32px)); margin: 0 auto; display: grid; grid-template-columns: 210px minmax(0, 982px); gap: 56px; padding: 80px 0 128px; }
+.catalog-layout[id] { scroll-margin-top: 48px; }
+.site-page-layout { display: block; }
+.site-page { max-width: 760px; margin-inline: auto; }
+.site-page-body { margin: 12px 0 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.65; }
+.site-link-list { margin: 12px 0 0; padding: 0; border: 1px solid var(--border-soft); border-radius: 14px; list-style: none; }
+.site-link-list li + li { border-top: 1px solid var(--border-soft); }
+.site-link-list li:first-child > a { border-radius: 13px 13px 0 0; }
+.site-link-list li:last-child > a { border-end-start-radius: 13px; border-end-end-radius: 13px; }
+.site-link-list a { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 18px; }
+.site-link-list a:hover { background: var(--selected); }
+.site-link-list strong { display: block; font-size: 13px; font-weight: 500; }
+.site-link-list small { display: block; margin-top: 4px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+.site-link-list svg { flex: none; color: var(--muted-foreground); }
 .desktop-sidebar {
   position: sticky;
   top: 72px;

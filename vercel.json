@@ -4,8 +4,10 @@
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist/client",
   "rewrites": [
+    { "source": "/craft", "destination": "/craft/index.html" },
+    { "source": "/craft/", "destination": "/craft/index.html" },
     {
-      "source": "/((?!_vercel/).*)",
+      "source": "/((?!_vercel/|craft/).*)",
       "destination": "/index.html"
     }
   ]
